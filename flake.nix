@@ -22,16 +22,9 @@
       treefmtEval = forAllSystems (system: treefmt-nix.lib.evalModule pkgs.${system} ./treefmt.nix);
     in
     {
-      packages = forAllSystems (
-        system: { }
-        #system:
-        #let
-        #  inherit (poetry2nix.lib.mkPoetry2Nix { pkgs = pkgs.${system}; }) mkPoetryApplication;
-        #in
-        #{
-        #  default = mkPoetryApplication { projectDir = self; };
-        #}
-      );
+      packages = forAllSystems (system: {
+        default = pkgs.${system}.python3Packages.callPackage ./package.nix { };
+      });
 
       devShells = forAllSystems (
         system: { }
