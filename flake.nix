@@ -19,28 +19,28 @@
       ];
       forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
       pkgs = forAllSystems (system: nixpkgs.legacyPackages.${system});
-      treefmtEval = forAllSystems (system: treefmt-nix.lib.evalModule pkgs.${system} ./treefmt.nix);
+      pyav-interrupt-demo = forAllSystems (
+        system: pkgs.${system}.python3Packages.callPackage ./package.nix { }
+      );
+      treefmtEval = forAllSystems (
+        system:
+        treefmt-nix.lib.evalModule pkgs.${system} {
+          imports = [ ./treefmt.nix ];
+          _module.args.pyav-interrupt-demo = pyav-interrupt-demo.${system};
+        }
+      );
     in
     {
+
       packages = forAllSystems (system: {
-        default = pkgs.${system}.python3Packages.callPackage ./package.nix { };
+        default = pyav-interrupt-demo.${system};
       });
 
-      devShells = forAllSystems (
-        system: { }
-        #system:
-        #let
-        #  inherit (poetry2nix.lib.mkPoetry2Nix { pkgs = pkgs.${system}; }) mkPoetryEnv;
-        #in
-        #{
-        #  default = pkgs.${system}.mkShellNoCC {
-        #    packages = with pkgs.${system}; [
-        #      (mkPoetryEnv { projectDir = self; })
-        #      poetry
-        #    ];
-        #  };
-        #}
-      );
+      devShells = forAllSystems (system: {
+        default = pkgs.${system}.mkShell {
+          packages = pyav-interrupt-demo.${system}.dependencies;
+        };
+      });
 
       formatter = forAllSystems (system: treefmtEval.${system}.config.build.wrapper);
       checks = forAllSystems (system: {
