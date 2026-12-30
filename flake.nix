@@ -36,7 +36,7 @@
               src = pkgs.${system}.fetchFromGitHub {
                 owner = "mjforan";
                 repo = "PyAV";
-                tag = "master";
+                rev = "a4ad0133b13eb84067dc6e8105eb1fc8f8b93c4f";
                 hash = "sha256-vCrlozqBMevKIszzH9bngyL2i810YJBPrO40kd0Q/vA=";
               };
             });
