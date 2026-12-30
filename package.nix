@@ -1,12 +1,9 @@
 {
   lib,
-  buildPythonPackage,
-  setuptools,
-  setuptools-scm,
-  pyside6,
+  python,
 }:
 
-buildPythonPackage (finalAttrs: {
+python.pkgs.buildPythonApplication (finalAttrs: {
   pname = "pyav-interrupt-demo";
   version = "0.0.0";
   pyproject = true;
@@ -19,13 +16,14 @@ buildPythonPackage (finalAttrs: {
     ];
   };
 
-  build-system = [
+  build-system = with python.pkgs; [
     setuptools
     setuptools-scm
   ];
 
-  dependencies = [
+  dependencies = with python.pkgs; [
     pyside6
+    av
   ];
 
   pythonImportsCheck = [

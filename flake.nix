@@ -19,7 +19,7 @@
       forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
       pkgs = forAllSystems (system: nixpkgs.legacyPackages.${system});
       pyav-interrupt-demo = forAllSystems (
-        system: pkgs.${system}.python3Packages.callPackage ./package.nix { }
+        system: pkgs.${system}.python3Packages.callPackage ./package.nix { python = python.${system}; }
       );
       treefmtEval = forAllSystems (
         system:
@@ -28,9 +28,24 @@
           _module.args.pyav-interrupt-demo = pyav-interrupt-demo.${system};
         }
       );
+      python = forAllSystems (
+        system:
+        pkgs.${system}.python3.override {
+          packageOverrides = final: prev: {
+            av = prev.av.overridePythonAttrs (oldAttrs: {
+              src = pkgs.${system}.fetchFromGitHub {
+                owner = "mjforan";
+                repo = "PyAV";
+                tag = "master";
+                hash = "sha256-vCrlozqBMevKIszzH9bngyL2i810YJBPrO40kd0Q/vA=";
+              };
+            });
+          };
+        }
+      );
       pythonEnv = forAllSystems (
         system:
-        (pkgs.${system}.python3.withPackages (
+        (python.${system}.withPackages (
           ps:
           with ps;
           [
