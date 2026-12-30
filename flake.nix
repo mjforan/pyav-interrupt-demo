@@ -13,7 +13,6 @@
     let
       supportedSystems = [
         "x86_64-linux"
-        "x86_64-darwin"
         "aarch64-linux"
         "aarch64-darwin"
       ];
@@ -29,6 +28,18 @@
           _module.args.pyav-interrupt-demo = pyav-interrupt-demo.${system};
         }
       );
+      pythonEnv = forAllSystems (
+        system:
+        (pkgs.${system}.python3.withPackages (
+          ps:
+          with ps;
+          [
+            mypy
+            ruff
+          ]
+          ++ pyav-interrupt-demo.${system}.dependencies
+        ))
+      );
     in
     {
 
@@ -38,7 +49,13 @@
 
       devShells = forAllSystems (system: {
         default = pkgs.${system}.mkShell {
-          packages = pyav-interrupt-demo.${system}.dependencies;
+          packages = [
+            pythonEnv.${system}
+          ];
+          # Because pyside6 doesn't ship py.typed markers
+          shellHook = ''
+            export MYPYPATH="${pythonEnv.${system}}/${pkgs.${system}.python3.sitePackages}"
+          '';
         };
       });
 
